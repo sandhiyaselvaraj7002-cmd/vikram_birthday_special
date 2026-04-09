@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HBD My Dear Thambi</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;600&family=Dancing+Script:wght@700&display=swap" rel="stylesheet">
+    <style>
+        body { 
+            background: radial-gradient(circle at center, #1e1b4b 0%, #000000 100%);
+            color: white; 
+            font-family: 'Poppins', sans-serif; 
+            margin: 0;
+            padding: 0;
+            /* Scroll is now enabled by default so the browser knows how to handle content */
+            overflow-x: hidden;
+            min-height: 100vh;
+        }
+        
+        .handwritten { font-family: 'Dancing Script', cursive; }
+
+        .floating-emoji {
+            position: fixed;
+            pointer-events: none;
+            z-index: 5;
+            animation: floatUp ease-in forwards;
+        }
+
+        @keyframes floatUp {
+            0% { transform: translateY(10vh) scale(0.5) rotate(0deg); opacity: 0; }
+            20% { opacity: 1; }
+            100% { transform: translateY(-110vh) scale(1.5) rotate(45deg); opacity: 0; }
+        }
+
+        .glass-card {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 0 50px rgba(0, 0, 0, 0.8);
+            width: 100%;
+            max-width: 600px;
+            margin: 20px auto;
+        }
+
+        .text-glow {
+            text-shadow: 0 0 20px rgba(165, 180, 252, 0.7);
+        }
+
+        #lock-screen {
+            background: black;
+            z-index: 100;
+            position: fixed;
+            inset: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+    </style>
+</head>
+<body onclick="manualHeart(event)">
+
+    <!-- LOCKSCREEN -->
+    <div id="lock-screen" class="transition-all duration-[1500ms]">
+        <h2 class="text-xs uppercase tracking-[0.5em] text-pink-500 mb-6 font-semibold animate-pulse px-4 text-center">
+            Establishing Secure Connection for My Thambi...
+        </h2>
+        <div id="countdown-timer" class="text-6xl md:text-9xl font-bold tracking-tighter text-white">00:00:00</div>
+        <p class="mt-8 text-gray-500 italic font-light text-center">Something special for Vikram...</p>
+    </div>
+
+    <!-- EMOJI CONTAINER -->
+    <div id="emoji-container" class="fixed inset-0 pointer-events-none z-10"></div>
+
+    <!-- MAIN CONTENT AREA -->
+    <!-- Removed fixed heights so the page grows with the text -->
+    <main id="main-content" class="hidden opacity-0 transition-all duration-[2500ms] flex flex-col items-center px-4 py-12">
+        
+        <div class="glass-card p-10 md:p-14 rounded-[50px] z-20">
+            <h1 class="text-4xl md:text-6xl font-bold mb-8 text-glow leading-tight text-center">
+                Happy Birthday, <br><span class="text-pink-400">Ennoda Thambi!</span> ✨
+            </h1>
+
+            <div class="space-y-8 text-lg md:text-xl text-indigo-50 leading-relaxed text-center">
+                <div class="space-y-4">
+                    <p class="text-2xl font-semibold text-white">பிறந்தநாள் வாழ்த்துக்கள் தம்பி! 🎂</p>
+                    <p class="font-light italic text-indigo-200">
+                        "Namma blood relation illama irukalam, aana un mela naan vechiruka paasam unmaiyanadhu. Unna maari oru thambi kedaika naan kuduthu vechirukanum."
+                    </p>
+                </div>
+
+                <div class="h-[1px] w-1/2 mx-auto bg-gradient-to-r from-transparent via-pink-500 to-transparent"></div>
+
+                <div class="text-indigo-100 font-light px-2 space-y-4">
+                    <p>Intha varusham nee ninacha ellamae nadakum. Eppovum pola jolly-ah, gethu-ah iru. Intha Akka eppovum un koodave irupen!
+                        you always special da. GOD BLESS YOU DEAR ❤️</p>
+                    
+                    <p class="text-xl font-medium text-white pt-2">
+                        God bless you da <span class="text-pink-300">Vikram</span>, you are always my first priority. 
+                    </p>
+                    
+                    <p class="text-2xl handwritten text-pink-200">I love you da udanpirape!</p>
+                </div>
+                
+                <div class="pt-8">
+                    <p class="text-xs uppercase tracking-widest text-pink-400 font-bold">With Endless Love,</p>
+                    <p class="handwritten text-6xl text-white mt-2">Unnoda Akka</p>
+                    <p class="text-sm opacity-60 mt-2">- Sandhiya</p>
+                </div>
+            </div>
+
+            <p class="text-[10px] text-gray-500 mt-10 uppercase tracking-[0.3em] opacity-40 text-center">Tap anywhere to send love</p>
+        </div>
+
+        <!-- Extra space at bottom to ensure footer content is clear of the screen edge -->
+        <div class="h-16 w-full"></div>
+    </main>
+
+    <script>
+        // --- PREVIEW SETTINGS ---
+        const PREVIEW_MODE = true; 
+        const REAL_BIRTHDAY = "2026-04-10T00:00:00"; 
+        // -------------------------
+
+        const targetTime = PREVIEW_MODE ? (Date.now() + 5000) : new Date(REAL_BIRTHDAY).getTime();
+
+        function updateTimer() {
+            const now = new Date().getTime();
+            const diff = targetTime - now;
+
+            if (diff <= 0) {
+                document.getElementById('countdown-timer').innerText = "00:00:00";
+                revealMessage();
+                return;
+            }
+
+            const h = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+            const m = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+            const s = Math.floor((diff % (1000 * 60)) / 1000);
+
+            document.getElementById('countdown-timer').innerText = 
+                `${h.toString().padStart(2, '0')}:${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}`;
+            
+            setTimeout(updateTimer, 1000);
+        }
+
+        function createHeart(x, y, char, isAuto = false) {
+            const container = document.getElementById('emoji-container');
+            const el = document.createElement('div');
+            el.className = 'floating-emoji';
+            el.innerText = char;
+            
+            el.style.left = x + 'px';
+            el.style.top = isAuto ? '105vh' : y + 'px';
+            
+            el.style.fontSize = (Math.random() * 20 + 20) + 'px';
+            el.style.animationDuration = (Math.random() * 2 + 3) + 's';
+            container.appendChild(el);
+            setTimeout(() => el.remove(), 5000);
+        }
+
+        function manualHeart(e) {
+            if (document.getElementById('main-content').classList.contains('hidden')) return;
+            const emojis = ['❤️', '✨', '💖', '💙', '🔥'];
+            createHeart(e.clientX, e.clientY, emojis[Math.floor(Math.random() * emojis.length)], false);
+        }
+
+        function autoEmoji() {
+            const emojis = ['❤️', '💖', '✨', '🌸', '💙'];
+            createHeart(Math.random() * window.innerWidth, 0, emojis[Math.floor(Math.random() * emojis.length)], true);
+        }
+
+        function revealMessage() {
+            const lock = document.getElementById('lock-screen');
+            const main = document.getElementById('main-content');
+
+            lock.style.opacity = '0';
+            lock.style.transform = 'scale(2)';
+            
+            setTimeout(() => {
+                lock.classList.add('hidden');
+                main.classList.remove('hidden');
+                
+                // --- THE REPAIR ---
+                // Resetting body overflow to ensure browser re-calculates page height
+                document.body.style.overflow = 'visible';
+                document.body.style.height = 'auto';
+                
+                setTimeout(() => {
+                    main.classList.add('opacity-100');
+                    setInterval(autoEmoji, 450); 
+                    triggerCelebration();
+                }, 100);
+            }, 1500);
+        }
+
+        function triggerCelebration() {
+            const end = Date.now() + 4000;
+            const colors = ['#f472b6', '#818cf8', '#ffffff'];
+            (function frame() {
+                confetti({ particleCount: 3, angle: 60, spread: 55, origin: { x: 0 }, colors: colors });
+                confetti({ particleCount: 3, angle: 120, spread: 55, origin: { x: 1 }, colors: colors });
+                if (Date.now() < end) requestAnimationFrame(frame);
+            }());
+        }
+
+        updateTimer();
+    </script>
+</body>
+</html>
